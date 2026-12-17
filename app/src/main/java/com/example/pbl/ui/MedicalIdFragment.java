@@ -23,6 +23,8 @@ import com.example.pbl.db.DatabaseHelper;
 import com.example.pbl.model.UserProfile;
 import com.example.pbl.utils.LockscreenMedicalHelper;
 
+import java.util.Locale;
+
 public class MedicalIdFragment extends Fragment {
 
     private FragmentMedicalIdBinding binding;
@@ -146,8 +148,49 @@ public class MedicalIdFragment extends Fragment {
         String organDonor = binding.etOrganDonor.getText() != null ? binding.etOrganDonor.getText().toString().trim() : "";
         String notes = binding.etNotes.getText() != null ? binding.etNotes.getText().toString().trim() : "";
 
-        if (name.isEmpty() || phone.isEmpty()) {
-            Toast.makeText(requireContext(), "Please enter Name and Phone number", Toast.LENGTH_SHORT).show();
+        binding.etPhone.setError(null);
+        binding.etBloodGroup.setError(null);
+        binding.etOrganDonor.setError(null);
+
+        boolean valid = true;
+
+        if (name.isEmpty()) {
+            binding.etName.setError("Name is required");
+            valid = false;
+        } else {
+            binding.etName.setError(null);
+        }
+
+        if (!phone.matches("[0-9]{10}")) {
+            binding.etPhone.setError("Phone number must be exactly 10 digits (0-9)");
+            valid = false;
+        }
+
+        String normalizedBloodGroup = bloodGroup.toUpperCase(Locale.ROOT);
+        boolean validBloodGroup = normalizedBloodGroup.equals("A+")
+                || normalizedBloodGroup.equals("A-")
+                || normalizedBloodGroup.equals("B+")
+                || normalizedBloodGroup.equals("B-")
+                || normalizedBloodGroup.equals("AB+")
+                || normalizedBloodGroup.equals("AB-")
+                || normalizedBloodGroup.equals("O+")
+                || normalizedBloodGroup.equals("O-")
+                || normalizedBloodGroup.equalsIgnoreCase("Rare");
+        if (!bloodGroup.isEmpty() && !validBloodGroup) {
+            binding.etBloodGroup.setError("Use A+, A-, B+, B-, AB+, AB-, O+, O-, or Rare");
+            valid = false;
+        }
+
+        boolean validOrganDonor = organDonor.isEmpty()
+                || organDonor.equalsIgnoreCase("Yes")
+                || organDonor.equalsIgnoreCase("No");
+        if (!validOrganDonor) {
+            binding.etOrganDonor.setError("Enter only Yes or No");
+            valid = false;
+        }
+
+        if (!valid) {
+            Toast.makeText(requireContext(), "Please correct the highlighted fields", Toast.LENGTH_SHORT).show();
             return;
         }
 

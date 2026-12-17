@@ -1,6 +1,7 @@
 package com.example.pbl.ui;
 
 import android.app.AlertDialog;
+import android.content.DialogInterface;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -81,23 +82,44 @@ public class ContactsFragment extends Fragment implements ContactsAdapter.OnDele
 
         builder.setView(container);
 
-        builder.setPositiveButton("Add", (dialog, which) -> {
-            String name = etName.getText().toString().trim();
-            String phone = etPhone.getText().toString().trim();
-            String rel = etRel.getText().toString().trim();
+        AlertDialog dialog = builder.setPositiveButton("Add", null).setNegativeButton("Cancel", null).create();
 
-            if (!name.isEmpty() && !phone.isEmpty()) {
-                EmergencyContact contact = new EmergencyContact(name, phone, rel.isEmpty() ? "Emergency Contact" : rel);
-                DatabaseHelper.getInstance(requireContext()).addContact(contact);
-                Toast.makeText(requireContext(), "Contact added successfully!", Toast.LENGTH_SHORT).show();
-                loadContacts();
-            } else {
-                Toast.makeText(requireContext(), "Name and phone are required", Toast.LENGTH_SHORT).show();
+        dialog.setOnShowListener(new DialogInterface.OnShowListener() {
+            @Override
+            public void onShow(DialogInterface dialogInterface) {
+                dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+                        String name = etName.getText().toString().trim();
+                        String phone = etPhone.getText().toString().trim();
+                        String rel = etRel.getText().toString().trim();
+
+                        etPhone.setError(null);
+
+                        if (name.isEmpty()) {
+                            etName.setError("Name is required");
+                            Toast.makeText(requireContext(), "Name is required", Toast.LENGTH_SHORT).show();
+                            return;
+                        }
+
+                        if (!phone.matches("[0-9]{10}")) {
+                            etPhone.setError("Phone number must be exactly 10 digits (0-9)");
+                            etPhone.requestFocus();
+                            Toast.makeText(requireContext(), "Phone number must be exactly 10 digits (0-9)", Toast.LENGTH_SHORT).show();
+                            return;
+                        }
+
+                        EmergencyContact contact = new EmergencyContact(name, phone, rel.isEmpty() ? "Emergency Contact" : rel);
+                        DatabaseHelper.getInstance(requireContext()).addContact(contact);
+                        Toast.makeText(requireContext(), "Contact added successfully!", Toast.LENGTH_SHORT).show();
+                        loadContacts();
+                        dialog.dismiss();
+                    }
+                });
             }
         });
 
-        builder.setNegativeButton("Cancel", null);
-        builder.show();
+        dialog.show();
     }
 
     @Override
