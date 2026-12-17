@@ -33,6 +33,14 @@ public class SosManager {
 
     private static final String TAG = "SosManager";
 
+    private static String getSmsBloodGroup(UserProfile profile) {
+        if (profile == null || profile.getBloodGroup() == null
+                || profile.getBloodGroup().trim().isEmpty()) {
+            return "Unknown";
+        }
+        return profile.getBloodGroup().trim();
+    }
+
     public static class LocationResult {
         public String mapsLink;
         public String accuracyInfo;
@@ -175,9 +183,11 @@ public class SosManager {
             String userName = (profile != null && profile.getName() != null && !profile.getName().isEmpty())
                     ? profile.getName()
                     : "GoldenHour User";
-            String medicalInfo = (profile != null && profile.getBloodGroup() != null)
-                    ? " | Blood Group: " + profile.getBloodGroup() + ", Allergies: " + profile.getAllergies()
-                    : "";
+            String bloodGroup = getSmsBloodGroup(profile);
+            String allergies = (profile != null && profile.getAllergies() != null)
+                    ? profile.getAllergies()
+                    : "None";
+            String medicalInfo = " | Blood Group: " + bloodGroup + ", Allergies: " + allergies;
 
             String smsMessage = "⚠️ CRITICAL EMERGENCY WARNING! " + userName + " triggered Danger SOS. Live Map: " + locResult.mapsLink +
                     " (Accuracy: " + locResult.accuracyInfo + ", Time: " + locResult.timestampInfo + ")" + medicalInfo + ". Please send help immediately!";
@@ -213,7 +223,7 @@ public class SosManager {
             String userName = (profile != null && profile.getName() != null && !profile.getName().isEmpty())
                     ? profile.getName()
                     : "GoldenHour User";
-            String bloodGroup = (profile != null && profile.getBloodGroup() != null) ? profile.getBloodGroup() : "Unknown";
+            String bloodGroup = getSmsBloodGroup(profile);
             String allergies = (profile != null && profile.getAllergies() != null) ? profile.getAllergies() : "None";
             String conditions = (profile != null && profile.getMedicalConditions() != null) ? profile.getMedicalConditions() : "None";
 
